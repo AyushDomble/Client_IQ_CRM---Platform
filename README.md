@@ -265,6 +265,6 @@ Suitable for: Final year project · AI portfolio · Enterprise AI demos · Resea
 
 ---
 
-## License
-
-MIT License — free to use for educational and portfolio purposes.
+## 📄 License
+This project is licensed under the **MIT License**.  
+See the [LICENSE](LICENSE) file for details.
