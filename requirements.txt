@@ -1,0 +1,62 @@
+﻿# ─── Core Framework ───────────────────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart==0.0.9  # not directly used yet (no file-upload endpoints), but Starlette
+                          # can require it installed for Request.form() to work at all
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+
+# ─── LangGraph ─────────────────────────────────────────────────────────────────
+# (langchain / langchain-community / langchain-core removed — never imported;
+#  the app talks to langgraph directly, which is a separate package)
+langgraph==0.1.1
+
+# ─── Database ─────────────────────────────────────────────────────────────────
+sqlalchemy==2.0.30
+pymysql==1.1.0
+aiomysql==0.2.0
+# alembic removed — no alembic.ini or migrations/ was ever set up; add it back
+# if you actually start using DB migrations.
+
+# ─── Vector Database ──────────────────────────────────────────────────────────
+pinecone-client==3.2.2
+
+# ─── Embeddings ───────────────────────────────────────────────────────────────
+sentence-transformers==2.7.0
+torch==2.3.0
+transformers==4.41.0
+
+# ─── ML / Analytics ───────────────────────────────────────────────────────────
+scikit-learn==1.5.0
+pandas==2.2.2
+numpy==1.26.4
+matplotlib==3.9.0
+plotly==5.22.0
+
+# ─── NLP / Sentiment ──────────────────────────────────────────────────────────
+textblob==0.18.0
+vaderSentiment==3.3.2
+# nltk removed — never imported anywhere
+
+# ─── Knowledge Graph ──────────────────────────────────────────────────────────
+networkx==3.3
+
+# ─── Synthetic Data Generation ────────────────────────────────────────────────
+faker==25.2.0
+
+# ─── Utilities ────────────────────────────────────────────────────────────────
+pydantic==2.7.1
+pydantic-settings==2.3.1
+python-dotenv==1.0.1
+httpx==0.27.0
+aiofiles==23.2.1
+tenacity==8.3.0
+loguru==0.7.2
+tqdm==4.66.4
+
+# ─── Dev / Testing ────────────────────────────────────────────────────────────
+pytest==8.2.1
+pytest-asyncio==0.23.7
+black==24.4.2
+isort==5.13.2

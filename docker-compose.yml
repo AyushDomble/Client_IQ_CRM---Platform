@@ -1,0 +1,76 @@
+﻿# ╔══════════════════════════════════════════════════════════╗
+# ║        ClientIQ — Docker Compose                        ║
+# ║        Enterprise Multi-Agent RAG Platform              ║
+# ╚══════════════════════════════════════════════════════════╝
+#
+# Services:
+#   clientiq-api   — FastAPI backend + frontend serving
+#
+# Database: TiDB Cloud (external — set TIDB_* values in .env)
+#
+# Usage:
+#   docker-compose up --build
+#   docker-compose up -d              # detached mode
+#   docker-compose logs -f clientiq-api
+
+networks:
+  clientiq-net:
+    driver: bridge
+
+volumes:
+  clientiq-models:
+  clientiq-logs:
+
+services:
+
+  # ── ClientIQ API + Frontend ─────────────────────────────────────────────────
+  clientiq-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clientiq-api
+    ports:
+      - "8000:8000"
+    networks:
+      - clientiq-net
+    volumes:
+      - clientiq-models:/app/models
+      - clientiq-logs:/app/logs
+    environment:
+      # App
+      APP_ENV:        production
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-change-me-in-production}
+
+      # TiDB Cloud (fill in all TIDB_* values in .env — see .env.example)
+      TIDB_HOST:     ${TIDB_HOST}
+      TIDB_PORT:     ${TIDB_PORT:-4000}
+      TIDB_USER:     ${TIDB_USER}
+      TIDB_PASSWORD: ${TIDB_PASSWORD}
+      TIDB_DATABASE: ${TIDB_DATABASE:-clientiq}
+      TIDB_SSL:      ${TIDB_SSL:-true}
+
+      # Pinecone (must be set via .env or environment)
+      PINECONE_API_KEY:       ${PINECONE_API_KEY}
+      PINECONE_ENVIRONMENT:   ${PINECONE_ENVIRONMENT:-us-east-1-aws}
+      PINECONE_INDEX_NAME:    ${PINECONE_INDEX_NAME:-clientiq-docs}
+
+      # Mistral AI hosted LLM
+      LLM_PROVIDER:      mistral
+      MISTRAL_API_KEY:   ${MISTRAL_API_KEY}
+      MISTRAL_BASE_URL:  ${MISTRAL_BASE_URL:-https://api.mistral.ai/v1}
+      MISTRAL_MODEL:     ${MISTRAL_MODEL:-mistral-small-latest}
+
+      # Embeddings
+      EMBEDDING_MODEL:    BAAI/bge-small-en-v1.5
+      EMBEDDING_DIMENSION: "384"
+
+      # RAG
+      CHUNK_SIZE:    "512"
+      CHUNK_OVERLAP: "64"
+      TOP_K_RESULTS: "5"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 20s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
